@@ -37,15 +37,17 @@ Argus is built around two rules:
 ```text
 $ argus research "reliability of tool-using LLM agents"
   ✓ planner    0.00s
-  ✓ scout      0.00s      (1 document quarantined: prompt injection)
+    ⚠ 1 document(s) quarantined (prompt injection)
+  ✓ scout      0.00s
   ✓ triage     0.00s
   ✓ librarian  0.00s
   ✓ analyst    0.00s
   ✓ critic     0.00s
-    ↻ revision 0 groundedness 67%
+    ↻ revision 0 groundedness 80%
   ✓ analyst    0.00s
   ✓ critic     0.00s
     ↻ revision 1 groundedness 100%
+  ...                     (one verify loop per focus question, run in parallel)
   ✓ editor     0.00s
 
 # 5 verified findings on reliability of tool-using LLM agents
