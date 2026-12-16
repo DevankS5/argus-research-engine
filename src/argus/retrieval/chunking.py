@@ -12,12 +12,21 @@ from argus.core.models import Chunk, Document
 from argus.retrieval.text import split_sentences
 
 
+def index_text(chunk: Chunk) -> str:
+    """Text used for indexing: title-prefixed so short chunks keep their context."""
+    title = chunk.metadata.get("title", "")
+    return f"{title}. {chunk.text}" if title else chunk.text
+
+
 def _approx_tokens(sentence: str) -> int:
     return max(1, len(sentence.split()))
 
 
 def chunk_document(doc: Document, *, max_tokens: int = 160, overlap: int = 32) -> list[Chunk]:
-    sentences = split_sentences(doc.text.replace("\n\n", " "))
+    # The title is kept out of chunk text (it would fuse with the first
+    # sentence and pollute quotes); retrievers index it via chunk metadata.
+    body = "\n\n".join(p for p in (doc.summary, doc.body) if p)
+    sentences = [s for para in body.split("\n\n") for s in split_sentences(para)]
     if not sentences:
         return []
     chunks: list[Chunk] = []

@@ -12,6 +12,7 @@ from collections import Counter
 from collections.abc import Sequence
 
 from argus.core.models import Chunk, ScoredChunk
+from argus.retrieval.chunking import index_text
 from argus.retrieval.text import tokenize
 
 
@@ -37,7 +38,7 @@ class BM25Index:
             if chunk.id in self._seen:
                 continue
             self._seen.add(chunk.id)
-            tokens = tokenize(chunk.text)
+            tokens = tokenize(index_text(chunk))
             tf = Counter(tokens)
             self._chunks.append(chunk)
             self._tfs.append(tf)

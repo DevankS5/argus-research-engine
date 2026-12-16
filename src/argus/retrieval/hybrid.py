@@ -13,7 +13,7 @@ from collections.abc import Sequence
 
 from argus.core.models import Chunk, Document, ScoredChunk
 from argus.observability import get_tracer
-from argus.retrieval.chunking import chunk_document
+from argus.retrieval.chunking import chunk_document, index_text
 from argus.retrieval.embeddings import Embedder
 from argus.retrieval.lexical import BM25Index
 from argus.retrieval.vector_store import VectorStore
@@ -66,7 +66,7 @@ class HybridRetriever:
             ]
             if not chunks:
                 return 0
-            vectors = await self._embedder.embed([c.text for c in chunks])
+            vectors = await self._embedder.embed([index_text(c) for c in chunks])
             await self._store.upsert(chunks, vectors)
             self._lexical.add(chunks)
             span.set(chunks=len(chunks))
