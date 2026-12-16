@@ -1,0 +1,32 @@
+# Baseline configuration. Override any key with ARGUS__SECTION__KEY env vars.
+environment: dev
+
+llm:
+  provider: mock
+  model: mock-1
+  temperature: 0.1
+  max_output_tokens: 1500
+  fallbacks: []
+
+retrieval:
+  chunk_tokens: 160
+  chunk_overlap: 32
+  top_k: 8
+
+agents:
+  max_revisions: 2
+  min_groundedness: 0.7
+  max_claims: 8
+
+budget:
+  max_tokens: 200000
+  max_cost_usd: 2.0
+  max_seconds: 300
+
+sources:
+  offline: true
+
+observability:
+  log_level: INFO
+  trace_exporter: jsonl
+  trace_dir: var/traces

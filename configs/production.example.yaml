@@ -1,0 +1,33 @@
+# Example production profile. Secrets come from the environment, never this file:
+#   ARGUS__LLM__API_KEY, ARGUS__SOURCES__GITHUB_TOKEN, ARGUS__API__API_KEYS='["..."]'
+environment: prod
+
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  temperature: 0.0
+  max_output_tokens: 2000
+  fallbacks:
+    - openai:gpt-4.1-mini
+  input_cost_per_mtok: 3.0
+  output_cost_per_mtok: 15.0
+
+embeddings:
+  provider: openai
+  model: text-embedding-3-small
+  dimensions: 1536
+
+sources:
+  offline: false
+  requests_per_second: 1.0
+
+queue:
+  workers: 4
+
+budget:
+  max_cost_usd: 1.5
+
+observability:
+  log_level: INFO
+  log_json: true
+  trace_exporter: jsonl
