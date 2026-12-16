@@ -63,7 +63,7 @@ class ScoutAgent(Agent[tuple[ResearchRequest, ResearchPlan], IngestResult]):
                 if finding.score >= detector.threshold:
                     quarantined.append(doc.id)
                     metrics.inc("argus_documents_quarantined_total")
-                    self.log.warning(
+                    self.log.info(
                         "quarantined document",
                         extra={"document_id": doc.id, "rules": finding.rules},
                     )
@@ -74,6 +74,10 @@ class ScoutAgent(Agent[tuple[ResearchRequest, ResearchPlan], IngestResult]):
                     )
                 )
         metrics.inc("argus_documents_ingested_total", len(documents))
+        await ctx.emit(
+            "scout.summary",
+            {"documents": len(documents), "quarantined": len(quarantined), "failed": len(failed)},
+        )
         return IngestResult(
             documents=documents[: request.max_documents],
             quarantined=quarantined,

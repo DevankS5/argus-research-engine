@@ -55,6 +55,12 @@ def research(
                 typer.secho(
                     f"  ✓ {data['agent']:<10} {data['elapsed_s']:.2f}s", fg="green", err=True
                 )
+            elif kind == "scout.summary" and data["quarantined"]:
+                typer.secho(
+                    f"    ⚠ {data['quarantined']} document(s) quarantined (prompt injection)",
+                    fg="red",
+                    err=True,
+                )
             elif kind == "verify.round":
                 typer.secho(
                     f"    ↻ revision {data['revision']} groundedness {data['groundedness']:.0%}",
