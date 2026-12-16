@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import time
 from abc import ABC, abstractmethod
-from typing import Any, ClassVar, Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -34,10 +34,10 @@ class ToolResult(BaseModel):
 
 
 class Tool(ABC, Generic[ArgsT]):
-    name: ClassVar[str]
-    description: ClassVar[str]
-    args_model: ClassVar[type[BaseModel]]
-    timeout_s: ClassVar[float] = 30.0
+    name: str
+    description: str
+    args_model: type[BaseModel]
+    timeout_s: float = 30.0
 
     @abstractmethod
     async def run(self, args: ArgsT) -> Any: ...
