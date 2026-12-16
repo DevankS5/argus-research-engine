@@ -23,7 +23,7 @@ from argus.retrieval.text import split_sentences, tokenize
 
 Handler = Callable[[dict[str, Any]], dict[str, Any]]
 
-_INPUT = re.compile(r"<input>\s*(.*?)\s*</input>", re.DOTALL)
+_INPUT = re.compile(r"<input>\n(\{.*\})\n</input>", re.DOTALL)
 _UNTRUSTED = re.compile(r"<untrusted[^>]*>\s*(.*?)\s*</untrusted>", re.DOTALL)
 _NUMBER = re.compile(r"\d")
 _OVERSTATEMENT = "It is now firmly established that "
@@ -76,7 +76,7 @@ def _analyze(data: dict[str, Any]) -> dict[str, Any]:
             continue
         match = _UNTRUSTED.search(item["text"])
         text = match.group(1) if match else item["text"]
-        sentences = [s for s in split_sentences(text) if len(s) > 30]
+        sentences = [s for s in split_sentences(text) if len(s) > 30 and s[-1] in ".!?"]
         if not sentences:
             continue
         best = max(sentences, key=lambda s: _sentence_score(s, question_terms))
