@@ -61,7 +61,7 @@ class RetrievalSettings(BaseModel):
 
 class AgentSettings(BaseModel):
     max_revisions: int = Field(default=2, ge=0, le=5)
-    min_groundedness: float = Field(default=0.7, ge=0, le=1)
+    min_groundedness: float = Field(default=0.9, ge=0, le=1)
     max_claims: int = Field(default=8, gt=0)
     max_parallel_steps: int = Field(default=4, gt=0)
     triage_top_n: int = Field(default=10, gt=0)

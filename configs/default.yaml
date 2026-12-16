@@ -15,7 +15,7 @@ retrieval:
 
 agents:
   max_revisions: 2
-  min_groundedness: 0.7
+  min_groundedness: 0.9
   max_claims: 8
 
 budget:
