@@ -65,6 +65,7 @@ class AgentSettings(BaseModel):
     max_claims: int = Field(default=8, gt=0)
     max_parallel_steps: int = Field(default=4, gt=0)
     triage_top_n: int = Field(default=10, gt=0)
+    triage_min_relevance: float = Field(default=0.3, ge=0, le=1)
     injection_threshold: float = Field(default=0.5, ge=0, le=1)
 
 

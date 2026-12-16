@@ -23,4 +23,10 @@ class TriageAgent(Agent[tuple[str, list[Document]], list[RankedDocument]]):
     ) -> list[RankedDocument]:
         topic, documents = payload
         ranked = self._scorer.rank(topic, documents)
-        return ranked[: ctx.settings.agents.triage_top_n]
+        floor = ctx.settings.agents.triage_min_relevance
+        kept = [r for r in ranked if r.score.relevance >= floor]
+        await ctx.emit(
+            "triage.filtered",
+            {"candidates": len(ranked), "kept": min(len(kept), ctx.settings.agents.triage_top_n)},
+        )
+        return kept[: ctx.settings.agents.triage_top_n]
