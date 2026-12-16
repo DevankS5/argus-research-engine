@@ -27,7 +27,20 @@ _INPUT = re.compile(r"<input>\n(\{.*\})\n</input>", re.DOTALL)
 _UNTRUSTED = re.compile(r"<untrusted[^>]*>\s*(.*?)\s*</untrusted>", re.DOTALL)
 _NUMBER = re.compile(r"\d")
 _OVERSTATEMENT = "It is now firmly established that "
-_FINDING_CUES = ("we find", "improves", "reduces", "raises", "falls", "outperform", "underperform", "matches", "blocks", "correlates", "preserves", "degrades")
+_FINDING_CUES = (
+    "we find",
+    "improves",
+    "reduces",
+    "raises",
+    "falls",
+    "outperform",
+    "underperform",
+    "matches",
+    "blocks",
+    "correlates",
+    "preserves",
+    "degrades",
+)
 
 
 def _payload(request: CompletionRequest) -> dict[str, Any]:
@@ -54,7 +67,9 @@ def _plan(data: dict[str, Any]) -> dict[str, Any]:
             f"Which methods or systems for {topic} are gaining traction, and why?",
             f"What limitations, costs or risks are reported for {topic}?",
         ],
-        "rationale": f"Pair a direct query with a keyword query per source to balance recall on {topic}.",
+        "rationale": (
+            f"Pair a direct query with a keyword query per source to balance recall on {topic}."
+        ),
     }
 
 
@@ -67,9 +82,11 @@ def _sentence_score(sentence: str, question_terms: set[str]) -> float:
 
 def _analyze(data: dict[str, Any]) -> dict[str, Any]:
     question_terms = set(tokenize(data.get("question", "")))
-    criticised = {c.get("chunk_id") for c in data.get("critiques", []) if c.get("verdict") == "unsupported"}
+    criticised = {
+        c.get("chunk_id") for c in data.get("critiques", []) if c.get("verdict") == "unsupported"
+    }
     revising = bool(data.get("critiques"))
-    claims = []
+    claims: list[dict[str, Any]] = []
     for item in data.get("evidence", []):
         chunk_id = item["chunk_id"]
         if chunk_id in criticised:
@@ -108,7 +125,10 @@ def _critique(data: dict[str, Any]) -> dict[str, Any]:
         coverage = len(s_terms & e_terms) / max(1, len(s_terms))
         numbers_ok = all(n in evidence for n in re.findall(r"\d+(?:\.\d+)?%?", statement))
         if statement.startswith(_OVERSTATEMENT):
-            verdict, note = "partial", "Overstates certainty; the source reports a single study result."
+            verdict, note = (
+                "partial",
+                "Overstates certainty; the source reports a single study result.",
+            )
         elif coverage >= 0.7 and numbers_ok:
             verdict, note = "supported", ""
         elif coverage >= 0.4:
@@ -122,12 +142,11 @@ def _critique(data: dict[str, Any]) -> dict[str, Any]:
 def _edit(data: dict[str, Any]) -> dict[str, Any]:
     claims = sorted(data.get("claims", []), key=lambda c: -c.get("confidence", 0))
     topic = data.get("topic", "the topic")
-    lead = claims[0]["statement"] if claims else ""
     summary = " ".join(c["statement"] for c in claims[:4]) or f"No verified findings on {topic}."
     headline = f"{len(claims)} verified findings on {topic}"[:150]
     return {
         "headline": headline,
-        "summary": summary if lead else summary,
+        "summary": summary,
         "open_questions": [
             f"Do the reported gains on {topic} hold outside the benchmark settings used?",
             "Which results have been independently reproduced?",
@@ -154,10 +173,7 @@ class MockProvider:
     async def complete(self, request: CompletionRequest) -> Completion:
         self.calls.append(request)
         handler = self._handlers.get(request.task)
-        if handler is None:
-            text = "OK"
-        else:
-            text = json.dumps(handler(_payload(request)))
+        text = "OK" if handler is None else json.dumps(handler(_payload(request)))
         prompt_text = (request.system or "") + "".join(m.content for m in request.messages)
         return Completion(
             text=text,

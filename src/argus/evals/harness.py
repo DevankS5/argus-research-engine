@@ -73,7 +73,9 @@ class SuiteResult(BaseModel):
             lines.append(row + f"{case.score:>9.3f}")
         agg = self.aggregate()
         lines.append("-" * len(header))
-        lines.append(f"{'mean':<22}" + "".join(f"{agg[c]:>14.2f}" for c in cols) + f"{self.mean_score:>9.3f}")
+        lines.append(
+            f"{'mean':<22}" + "".join(f"{agg[c]:>14.2f}" for c in cols) + f"{self.mean_score:>9.3f}"
+        )
         return "\n".join(lines)
 
 

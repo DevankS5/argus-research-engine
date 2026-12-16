@@ -26,7 +26,7 @@ def _text(node: ET.Element | None) -> str:
 
 def parse_atom(xml_text: str) -> list[Document]:
     try:
-        root = ET.fromstring(xml_text)  # noqa: S314 - trusted upstream, no DTDs in Atom
+        root = ET.fromstring(xml_text)  # trusted upstream; Atom feeds carry no DTDs
     except ET.ParseError as exc:
         raise ToolError(f"arxiv: malformed Atom feed: {exc}") from exc
     docs: list[Document] = []
@@ -35,14 +35,16 @@ def parse_atom(xml_text: str) -> list[Document]:
         if not url:
             continue
         published_raw = _text(entry.find("a:published", _NS))
-        published = datetime.fromisoformat(published_raw.replace("Z", "+00:00")) if published_raw else None
+        published = (
+            datetime.fromisoformat(published_raw.replace("Z", "+00:00")) if published_raw else None
+        )
         categories = [c.attrib.get("term", "") for c in entry.findall("a:category", _NS)]
         docs.append(
             Document(
                 id=f"arxiv:{content_hash(url)}",
                 kind=SourceKind.PAPER,
                 title=_text(entry.find("a:title", _NS)),
-                url=url,  # type: ignore[arg-type]
+                url=url,
                 summary=_text(entry.find("a:summary", _NS)),
                 authors=tuple(_text(a.find("a:name", _NS)) for a in entry.findall("a:author", _NS)),
                 published_at=published,
@@ -86,7 +88,9 @@ class ArxivConnector:
             raise ToolError(f"arxiv: request failed: {exc}") from exc
         since = query.since
         return [
-            d for d in parse_atom(response.text) if d.published_at is None or d.published_at >= since
+            d
+            for d in parse_atom(response.text)
+            if d.published_at is None or d.published_at >= since
         ]
 
     async def aclose(self) -> None:

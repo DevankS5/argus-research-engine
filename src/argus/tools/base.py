@@ -84,7 +84,9 @@ class ToolRegistry:
                 args = tool.args_model.model_validate(arguments)
                 output = await asyncio.wait_for(tool.run(args), timeout=tool.timeout_s)
             except ValidationError as exc:
-                return self._failure(name, f"invalid arguments: {exc.error_count()} errors", started)
+                return self._failure(
+                    name, f"invalid arguments: {exc.error_count()} errors", started
+                )
             except TimeoutError:
                 return self._failure(name, f"timed out after {tool.timeout_s}s", started)
             except (ToolError, ArgusError) as exc:

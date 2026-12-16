@@ -1,8 +1,8 @@
 """Command-line interface.
 
-    argus research "agent reliability" --out brief.md
-    argus serve --port 8080
-    argus eval
+argus research "agent reliability" --out brief.md
+argus serve --port 8080
+argus eval
 """
 
 from __future__ import annotations
@@ -52,7 +52,9 @@ def research(
     async def go() -> dict[str, Any]:
         async def progress(kind: str, data: dict[str, Any]) -> None:
             if kind == "agent.finished":
-                typer.secho(f"  ✓ {data['agent']:<10} {data['elapsed_s']:.2f}s", fg="green", err=True)
+                typer.secho(
+                    f"  ✓ {data['agent']:<10} {data['elapsed_s']:.2f}s", fg="green", err=True
+                )
             elif kind == "verify.round":
                 typer.secho(
                     f"    ↻ revision {data['revision']} groundedness {data['groundedness']:.0%}",
@@ -76,7 +78,9 @@ def research(
         else:
             typer.echo(markdown)
     typer.secho(
-        f"usage: {json.dumps(output['usage'])} trace={output['trace_id']}", fg="bright_black", err=True
+        f"usage: {json.dumps(output['usage'])} trace={output['trace_id']}",
+        fg="bright_black",
+        err=True,
     )
 
 

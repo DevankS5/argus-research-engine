@@ -36,9 +36,7 @@ class ScoutAgent(Agent[tuple[ResearchRequest, ResearchPlan], IngestResult]):
                 )
             return text, (result.output if result.ok else None)
 
-        results = await asyncio.gather(
-            *(search(q.source.value, q.text) for q in plan.queries)
-        )
+        results = await asyncio.gather(*(search(q.source.value, q.text) for q in plan.queries))
 
         detector = InjectionDetector(ctx.settings.agents.injection_threshold)
         documents: list[Document] = []

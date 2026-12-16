@@ -35,7 +35,13 @@ def render_markdown(brief: Brief) -> str:
         if claim.critique and claim.verdict is not Verdict.SUPPORTED:
             lines.append(f"  - Reviewer: {claim.critique}")
     if brief.top_documents:
-        lines += ["", "## Highest-signal sources", "", "| Source | Kind | Signal | Relevance | Novelty | Momentum |", "|---|---|---|---|---|---|"]
+        lines += [
+            "",
+            "## Highest-signal sources",
+            "",
+            "| Source | Kind | Signal | Relevance | Novelty | Momentum |",
+            "|---|---|---|---|---|---|",
+        ]
         for ranked in brief.top_documents[:10]:
             d, s = ranked.document, ranked.score
             lines.append(

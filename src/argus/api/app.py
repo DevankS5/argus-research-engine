@@ -17,7 +17,7 @@ from argus.core.config import Settings, get_settings
 from argus.core.errors import ArgusError, NotFoundError
 from argus.core.ids import new_id
 from argus.observability import metrics
-from argus.queue import InMemoryTaskQueue
+from argus.queue import InMemoryTaskQueue, JobHandler
 from argus.runtime import Engine
 from argus.service import EventBus, RunService
 from argus.service.runs import JOB_KIND
@@ -29,7 +29,7 @@ def build_container(
 ) -> Container:
     engine = engine or Engine.from_settings(settings)
     repo = repo or SqliteRepository(settings.storage.sqlite_path)
-    handlers = {}
+    handlers: dict[str, JobHandler] = {}
     queue = InMemoryTaskQueue(
         handlers,
         workers=settings.queue.workers,
@@ -41,9 +41,7 @@ def build_container(
     return Container(settings=settings, runs=runs, queue=queue)
 
 
-def create_app(
-    settings: Settings | None = None, *, container: Container | None = None
-) -> FastAPI:
+def create_app(settings: Settings | None = None, *, container: Container | None = None) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager

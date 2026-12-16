@@ -52,7 +52,7 @@ class BudgetExceededError(ArgusError):
     """A run exhausted its token, cost or wall-clock budget."""
 
 
-class GuardrailViolation(ArgusError):
+class GuardrailViolationError(ArgusError):
     """Content was rejected by a guardrail."""
 
     def __init__(self, rule: str, message: str) -> None:

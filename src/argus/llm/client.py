@@ -49,7 +49,7 @@ class RetryPolicy:
 
     def delay(self, attempt: int) -> float:
         ceiling = min(self.max_delay_s, self.base_delay_s * (2**attempt))
-        return random.uniform(0, ceiling)  # noqa: S311 - jitter, not crypto
+        return random.uniform(0, ceiling)  # jitter, not crypto
 
 
 class LLMClient:
@@ -141,11 +141,10 @@ class LLMClient:
             await budget.record_llm(usage.input_tokens, usage.output_tokens, cost)
 
     async def complete_structured(self, request: CompletionRequest, schema: type[T]) -> T:
-        """Complete and parse into ``schema``, repairing invalid output a bounded number of times."""
+        """Complete and parse into ``schema``, repairing invalid output up to a fixed limit."""
         system = (request.system or "").strip()
-        system += (
-            "\n\nReturn only JSON that validates against this JSON Schema:\n" + schema_hint(schema)
-        )
+        contract = "Return only JSON that validates against this JSON Schema:\n"
+        system += "\n\n" + contract + schema_hint(schema)
         current = request.model_copy(update={"system": system.strip(), "json_mode": True})
         for attempt in range(self._max_repairs + 1):
             completion = await self.complete(current)

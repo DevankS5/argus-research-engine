@@ -41,6 +41,7 @@ class PlannerAgent(Agent[ResearchRequest, ResearchPlan]):
         questions = list(dict.fromkeys(q.strip() for q in plan.focus_questions if q.strip()))
         return ResearchPlan(
             queries=queries,
-            focus_questions=questions or [f"What are the key recent developments in {request.topic}?"],
+            focus_questions=questions
+            or [f"What are the key recent developments in {request.topic}?"],
             rationale=plan.rationale,
         )

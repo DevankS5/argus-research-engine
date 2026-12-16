@@ -55,7 +55,7 @@ class SignalScorer:
         if doc.published_at is None:
             return 0.5
         age_days = max(0.0, ((self._now or utcnow()) - doc.published_at).total_seconds() / 86400)
-        return 0.5 ** (age_days / self._half_life)
+        return float(0.5 ** (age_days / self._half_life))
 
     @staticmethod
     def momentum(doc: Document) -> float:

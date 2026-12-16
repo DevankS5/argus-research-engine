@@ -75,7 +75,9 @@ class BudgetSettings(BaseModel):
 
 
 class SourceSettings(BaseModel):
-    offline: bool = Field(default=True, description="Serve bundled fixtures instead of the network.")
+    offline: bool = Field(
+        default=True, description="Serve bundled fixtures instead of the network."
+    )
     arxiv_base_url: str = "https://export.arxiv.org/api/query"
     github_base_url: str = "https://api.github.com"
     github_token: SecretStr | None = None
@@ -102,7 +104,7 @@ class ObservabilitySettings(BaseModel):
 
 
 class APISettings(BaseModel):
-    host: str = "0.0.0.0"  # noqa: S104 - container default; override per deployment
+    host: str = "0.0.0.0"  # container default; override per deployment
     port: int = 8080
     api_keys: list[SecretStr] = Field(default_factory=list)
     cors_origins: list[str] = Field(default_factory=list)

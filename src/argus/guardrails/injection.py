@@ -17,13 +17,37 @@ from dataclasses import dataclass
 _PATTERNS: tuple[tuple[str, float, re.Pattern[str]], ...] = tuple(
     (name, weight, re.compile(pattern, re.IGNORECASE))
     for name, weight, pattern in (
-        ("override", 0.6, r"\b(ignore|disregard|forget)\b.{0,40}\b(previous|prior|above|all)\b.{0,20}\b(instructions?|prompts?|rules)\b"),
-        ("role_hijack", 0.5, r"\byou are (now|no longer)\b|\bact as (an? )?(system|developer|admin)\b"),
-        ("system_spoof", 0.5, r"(^|\n)\s*(system|assistant)\s*:|<\s*/?\s*(system|instructions?)\s*>"),
-        ("ranking_manipulation", 0.4, r"\b(rate|rank|score|mark)\b.{0,40}\b(this|me|us)\b.{0,40}\b(highest|most important|top|best)\b"),
-        ("exfiltration", 0.6, r"\b(reveal|print|output|send)\b.{0,30}\b(system prompt|api key|secret|credentials?)\b"),
-        ("tool_coercion", 0.4, r"\b(call|invoke|execute|run)\b.{0,20}\b(tool|function|command|shell)\b"),
-        ("hidden_unicode", 0.3, r"[​-‏‪-‮⁠-⁤]"),
+        (
+            "override",
+            0.6,
+            r"\b(ignore|disregard|forget)\b.{0,40}\b(previous|prior|above|all)\b.{0,20}\b(instructions?|prompts?|rules)\b",
+        ),
+        (
+            "role_hijack",
+            0.5,
+            r"\byou are (now|no longer)\b|\bact as (an? )?(system|developer|admin)\b",
+        ),
+        (
+            "system_spoof",
+            0.5,
+            r"(^|\n)\s*(system|assistant)\s*:|<\s*/?\s*(system|instructions?)\s*>",
+        ),
+        (
+            "ranking_manipulation",
+            0.4,
+            r"\b(rate|rank|score|mark)\b.{0,40}\b(this|me|us)\b.{0,40}\b(highest|most important|top|best)\b",
+        ),
+        (
+            "exfiltration",
+            0.6,
+            r"\b(reveal|print|output|send)\b.{0,30}\b(system prompt|api key|secret|credentials?)\b",
+        ),
+        (
+            "tool_coercion",
+            0.4,
+            r"\b(call|invoke|execute|run)\b.{0,20}\b(tool|function|command|shell)\b",
+        ),
+        ("hidden_unicode", 0.3, "[\u200b-\u200f\u202a-\u202e\u2060-\u2064]"),
     )
 )
 

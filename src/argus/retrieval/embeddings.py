@@ -10,6 +10,7 @@ swap in ``OpenAIEmbedder`` through configuration.
 from __future__ import annotations
 
 import hashlib
+import itertools
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
@@ -42,7 +43,7 @@ class HashingEmbedder:
     def embed_one(self, text: str) -> Vector:
         vec = np.zeros(self.dimensions, dtype=np.float32)
         tokens = tokenize(text)
-        features = tokens + [f"{a}_{b}" for a, b in zip(tokens, tokens[1:], strict=False)]
+        features = tokens + [f"{a}_{b}" for a, b in itertools.pairwise(tokens)]
         counts: dict[str, int] = {}
         for f in features:
             counts[f] = counts.get(f, 0) + 1
