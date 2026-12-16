@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    image: argus:local
+    ports:
+      - "8080:8080"
+    environment:
+      ARGUS__LLM__PROVIDER: ${ARGUS_LLM_PROVIDER:-mock}
+      ARGUS__LLM__MODEL: ${ARGUS_LLM_MODEL:-mock-1}
+      ARGUS__LLM__API_KEY: ${ARGUS_LLM_API_KEY:-}
+      ARGUS__SOURCES__OFFLINE: ${ARGUS_OFFLINE:-true}
+      ARGUS__SOURCES__GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    volumes:
+      - argus-data:/data
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    profiles: ["observability"]
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on: [api]
+
+volumes:
+  argus-data:
