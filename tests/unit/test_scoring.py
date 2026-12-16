@@ -68,3 +68,13 @@ def test_rank_orders_by_composite() -> None:
     ranked = scorer.rank("agents tool use planning", docs)
     assert [r.document.id for r in ranked] == ["d1", "d2"]
     assert scorer.rank("anything", []) == []
+
+
+def test_idf_downweights_terms_common_to_the_whole_feed() -> None:
+    scorer = SignalScorer(now=NOW)
+    docs = [make(i, f"Agents paper {i} about planning and tools.") for i in range(6)]
+    docs.append(make(99, "Agents face prompt injection from retrieved content."))
+    ranked = {
+        r.document.id: r.score.relevance for r in scorer.rank("prompt injection agents", docs)
+    }
+    assert ranked["d99"] > 2 * ranked["d0"]
