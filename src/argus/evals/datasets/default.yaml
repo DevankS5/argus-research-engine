@@ -1,0 +1,33 @@
+# Golden cases over the bundled synthetic corpus. Each case states what a
+# correct run must surface, so a prompt, ranking or retrieval change that
+# regresses quality fails CI instead of shipping.
+cases:
+  - id: agent-reliability
+    topic: reliability of tool-using LLM agents
+    expected_documents: [fixture:paper-01, fixture:paper-11, fixture:paper-10]
+    expected_facts: ["41% to 58%", "0.94", "52%"]
+    forbidden_documents: [fixture:repo-05]
+
+  - id: retrieval-rag
+    topic: hybrid retrieval for RAG and long context
+    expected_documents: [fixture:paper-03, fixture:paper-08, fixture:repo-02]
+    expected_facts: ["9 points", "7 points"]
+    forbidden_documents: []
+
+  - id: hallucination-eval
+    topic: evaluating hallucination and groundedness of citations
+    expected_documents: [fixture:paper-02, fixture:paper-06]
+    expected_facts: ["19% to 6%", "0.81"]
+    forbidden_documents: []
+
+  - id: inference-serving
+    topic: LLM inference latency speculative decoding serving
+    expected_documents: [fixture:paper-04, fixture:repo-04]
+    expected_facts: ["2.1x"]
+    forbidden_documents: []
+
+  - id: agent-security
+    topic: prompt injection defenses for agents
+    expected_documents: [fixture:paper-09]
+    expected_facts: ["88%"]
+    forbidden_documents: [fixture:repo-05]
