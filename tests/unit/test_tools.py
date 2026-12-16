@@ -44,7 +44,11 @@ async def test_successful_invocation(registry: ToolRegistry) -> None:
 
 @pytest.mark.parametrize(
     ("args", "error"),
-    [({"nope": 1}, "invalid arguments"), ({"text": "fail"}, "asked to fail"), ({"text": "slow"}, "timed out")],
+    [
+        ({"nope": 1}, "invalid arguments"),
+        ({"text": "fail"}, "asked to fail"),
+        ({"text": "slow"}, "timed out"),
+    ],
 )
 async def test_failures_are_returned_as_data(
     registry: ToolRegistry, args: dict[str, Any], error: str

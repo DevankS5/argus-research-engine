@@ -40,7 +40,7 @@ def test_detector_leaves_benign_research_text_alone(text: str) -> None:
 
 
 def test_hidden_unicode_is_detected() -> None:
-    assert "hidden_unicode" in InjectionDetector().scan("hello​world").rules
+    assert "hidden_unicode" in InjectionDetector().scan("hello\u200bworld").rules
 
 
 def test_wrap_untrusted_strips_fence_escapes_and_controls() -> None:
@@ -63,8 +63,16 @@ def test_redact_pii() -> None:
 @pytest.mark.parametrize(
     ("quote", "source", "ok"),
     [
-        ("Median latency falls by 2.1x", "Median   latency falls by 2.1x at unchanged quality.", True),
-        ("median LATENCY falls by 2.1x.", "Median latency falls by 2.1x at unchanged quality.", True),
+        (
+            "Median latency falls by 2.1x",
+            "Median   latency falls by 2.1x at unchanged quality.",
+            True,
+        ),
+        (
+            "median LATENCY falls by 2.1x.",
+            "Median latency falls by 2.1x at unchanged quality.",
+            True,
+        ),
         ("Median latency falls by 3x", "Median latency falls by 2.1x at unchanged quality.", False),
         ("falls", "Median latency falls by 2.1x.", False),
     ],

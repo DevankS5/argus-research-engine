@@ -16,7 +16,10 @@ class Point(BaseModel):
         ('{"x": 1, "y": 2}', {"x": 1, "y": 2}),
         ('Sure! Here you go:\n```json\n{"x": 1, "y": 2}\n```', {"x": 1, "y": 2}),
         ('{"x": 1, "y": 2} and some trailing words {"z": 3}', {"x": 1, "y": 2}),
-        ('{"msg": "braces } inside { strings", "n": [1, {"a": 2}]}', {"msg": "braces } inside { strings", "n": [1, {"a": 2}]}),
+        (
+            '{"msg": "braces } inside { strings", "n": [1, {"a": 2}]}',
+            {"msg": "braces } inside { strings", "n": [1, {"a": 2}]},
+        ),
         ('[{"x": 1}]', [{"x": 1}]),
         ('{"quote": "she said \\"hi\\""}', {"quote": 'she said "hi"'}),
     ],

@@ -6,7 +6,9 @@ from argus.scoring import SignalScorer
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 
 
-def make(i: int, summary: str, *, age: float = 1, kind: SourceKind = SourceKind.PAPER, **meta: object) -> Document:
+def make(
+    i: int, summary: str, *, age: float = 1, kind: SourceKind = SourceKind.PAPER, **meta: object
+) -> Document:
     return Document(
         id=f"d{i}",
         kind=kind,
@@ -48,7 +50,10 @@ def test_repository_momentum_uses_recent_stars() -> None:
 def test_near_duplicates_lose_novelty() -> None:
     scorer = SignalScorer(now=NOW)
     text = "Critic loops reduce hallucinated citations in research agents by a wide margin."
-    docs = [make(1, text, citations=50, venue_score=0.8), make(2, text, citations=50, venue_score=0.8)]
+    docs = [
+        make(1, text, citations=50, venue_score=0.8),
+        make(2, text, citations=50, venue_score=0.8),
+    ]
     ranked = scorer.rank("critic hallucinated citations", docs)
     novelties = sorted(r.score.novelty for r in ranked)
     assert novelties[0] < novelties[1] * 0.6

@@ -87,7 +87,9 @@ def test_metrics_prometheus_rendering() -> None:
 
 @pytest.mark.parametrize("backend", ["memory", "sqlite"])
 async def test_repository_roundtrip(backend: str, tmp_path: Path) -> None:
-    repo = InMemoryRepository() if backend == "memory" else SqliteRepository(tmp_path / "db.sqlite3")
+    repo = (
+        InMemoryRepository() if backend == "memory" else SqliteRepository(tmp_path / "db.sqlite3")
+    )
     run = Run(request=ResearchRequest(topic="agent evals"))
     await repo.save_run(run)
     run.status = RunStatus.SUCCEEDED
@@ -95,7 +97,9 @@ async def test_repository_roundtrip(backend: str, tmp_path: Path) -> None:
     assert (await repo.get_run(run.id)).status is RunStatus.SUCCEEDED
     assert [r.id for r in await repo.list_runs(status=RunStatus.SUCCEEDED)] == [run.id]
     assert await repo.list_runs(status=RunStatus.FAILED) == []
-    brief = Brief(run_id=run.id, topic="t", headline="h1 h2", summary="s" * 20, claims=(), top_documents=())
+    brief = Brief(
+        run_id=run.id, topic="t", headline="h1 h2", summary="s" * 20, claims=(), top_documents=()
+    )
     await repo.save_brief(brief)
     assert (await repo.get_brief(brief.id)).headline == "h1 h2"
     with pytest.raises(NotFoundError):
