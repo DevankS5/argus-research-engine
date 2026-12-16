@@ -28,7 +28,12 @@ class ScoutAgent(Agent[tuple[ResearchRequest, ResearchPlan], IngestResult]):
         semaphore = asyncio.Semaphore(ctx.settings.agents.max_parallel_steps)
         per_query = max(5, request.max_documents // max(1, len(plan.queries)) + 5)
 
+        available = set(ctx.tools.names())
+
         async def search(source: str, text: str) -> tuple[str, list[Document] | None]:
+            if f"search_{source}" not in available:
+                # A plan can name a source this deployment has no connector for.
+                return text, None
             async with semaphore:
                 result = await ctx.tools.invoke(
                     f"search_{source}",
